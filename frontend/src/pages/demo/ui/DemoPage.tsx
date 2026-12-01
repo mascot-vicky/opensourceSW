@@ -26,6 +26,7 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
   const [errors, setErrors] = useState(noErrors)
   const [blocked, setBlocked] = useState(false)
   const pending = useRef(true)
+  const needsSessionRefresh = useRef(false)
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -57,6 +58,11 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
         if (!controller.signal.aborted) {
           if (problem instanceof ApiError && problem.code === 'AUTHENTICATION_REQUIRED') {
             setSession(undefined); setQuestionnaire(undefined); setAnswers({}); setPhase('login')
+          }
+          if (problem instanceof ApiError && problem.code === 'CSRF_INVALID') {
+            needsSessionRefresh.current = true
+            setError(sessionRefreshMessage)
+            return
           }
           if (problem instanceof ApiError && problem.code === 'PREFERENCES_REQUIRED') {
             setQuestionnaire(undefined)
@@ -116,28 +122,24 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
     setBusy(true)
     setError('')
     setErrors(noErrors)
+    let client: DemoApi | undefined
     try {
-      await action(await api)
+      client = await api
+      if (needsSessionRefresh.current && !await refreshSession(client)) return
+      await action(client)
     } catch (problem) {
       setError(messageFor(problem))
       if (problem instanceof ApiError) {
         switch (problem.code) {
           case 'AUTHENTICATION_REQUIRED':
+            needsSessionRefresh.current = false
             clearPersonal()
             setSession(undefined)
             setPhase('login')
             break
           case 'CSRF_INVALID':
-            try {
-              const current = await (await api).getSession()
-              if (!current.authenticated || current.user?.id !== session?.user?.id) {
-                clearPersonal()
-                setPhase(current.authenticated ? 'welcome' : 'login')
-              }
-              setSession(current)
-            } catch {
-              setError('세션을 확인하지 못했어요. 다시 확인해 주세요.')
-            }
+            needsSessionRefresh.current = true
+            if (client) await refreshSession(client)
             break
           case 'QUESTIONNAIRE_VERSION_MISMATCH':
           case 'PREFERENCES_REQUIRED':
@@ -168,6 +170,23 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
     } finally {
       pending.current = false
       setBusy(false)
+    }
+  }
+
+  async function refreshSession(client: DemoApi) {
+    try {
+      const current = await client.getSession()
+      needsSessionRefresh.current = false
+      setSession(current)
+      if (current.user?.id === session?.user?.id) return true
+
+      clearPersonal()
+      setPhase(current.authenticated ? 'welcome' : 'login')
+      setError(current.authenticated ? '다른 계정으로 연결됐어요. 설문을 다시 확인해 주세요.' : '로그인이 만료됐어요. 다시 로그인해 주세요.')
+      return false
+    } catch {
+      setError(sessionRefreshMessage)
+      return false
     }
   }
 
@@ -237,6 +256,8 @@ async function loadPreferences(client: DemoApi) {
   const restored = saved.saved && saved.questionnaireVersion === definition.version
   return { definition, restored, stale: saved.saved && !restored, answers: restored ? toAnswers(saved.answers) : {} }
 }
+
+const sessionRefreshMessage = '세션을 확인하지 못했어요. 다음 요청 전에 세션을 다시 확인할게요.'
 
 function messageFor(problem: unknown) {
   if (!(problem instanceof ApiError)) return '요청을 처리하지 못했어요. 연결을 확인하고 다시 시도해 주세요.'
