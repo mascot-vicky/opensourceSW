@@ -117,7 +117,10 @@ export function Survey({ initialAnswers, editing, onComplete, onCancel, question
   }
   return <main className="survey-page">
     <header className="survey-header"><button type="button" className="icon-button" aria-label="이전 단계" disabled={busy} onClick={previous}><Glyph name="back" /></button><Brand compact /><button type="button" className="text-button" disabled={busy} onClick={onCancel}>{editing ? '취소' : '나가기'}</button></header>
-    <div className="survey-progress" aria-label={`질문 ${index + 1} / ${questions.length}`}><span style={{ width: `${(index + 1) * 100 / questions.length}%` }} /></div>
+    <div className="survey-progress" role="progressbar" aria-label="설문 진행률" aria-valuemin={0}
+      aria-valuemax={questions.length} aria-valuenow={index + 1} aria-valuetext={`질문 ${index + 1} / ${questions.length}`}>
+      <span style={{ width: `${(index + 1) * 100 / questions.length}%` }} />
+    </div>
     <section className={`question-panel${backward ? ' backwards' : ''}`} key={question.id}>
       <div className="question-count"><span>취향 설문</span><span><b>{String(index + 1).padStart(2, '0')}</b> / {String(questions.length).padStart(2, '0')}</span></div>
       <h1 ref={heading} tabIndex={-1}>{question.label}</h1>

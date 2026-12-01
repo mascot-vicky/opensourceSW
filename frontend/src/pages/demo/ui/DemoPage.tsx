@@ -3,6 +3,7 @@ import { ApiError, createDemoApi, type AnswerError, type DemoApi, type Login, ty
 import type { Answers } from '../model/demo'
 import { exclusionLimit, submission } from '../model/preferences'
 import { EntryFlow, Survey } from './Onboarding'
+import { libraryKey, readLibrary } from '../model/library'
 import './demo.css'
 
 const MapExperience = lazy(() => import('./MapExperience').then(module => ({ default: module.MapExperience })))
@@ -28,6 +29,20 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
   const pending = useRef(true)
   const needsSessionRefresh = useRef(false)
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const userId = session?.user?.id
+
+  useEffect(() => {
+    const root = document.documentElement
+    const system = window.matchMedia?.('(prefers-color-scheme: dark)')
+    const updateScheme = () => { root.dataset.seedUserColorScheme = system?.matches ? 'dark' : 'light' }
+    root.dataset.seedColorMode = userId ? readLibrary(libraryKey(userId, mock)).settings.theme : 'system'
+    updateScheme()
+    system?.addEventListener('change', updateScheme)
+    return () => {
+      system?.removeEventListener('change', updateScheme)
+      root.dataset.seedColorMode = 'light-only'
+    }
+  }, [userId, mock])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -210,7 +225,7 @@ export default function DemoPage({ api = defaultApi, mock = devMock }: { api?: D
   }
 
   if (phase === 'map' && session?.user) return <Suspense fallback={<main className="demo-loading" role="status">행궁동 지도를 펼치고 있어요…</main>}>
-    <MapExperience user={session.user} mock={mock} history={history} empty={empty} busy={busy} error={error}
+    <MapExperience key={libraryKey(session.user.id, mock)} user={session.user} mock={mock} history={history} empty={empty} busy={busy} error={error}
       onNext={() => void run(client => recommend(client, history))}
       onReset={() => void run(async client => {
         const { menu } = await client.recommend([])
