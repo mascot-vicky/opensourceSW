@@ -4,13 +4,16 @@ import 'leaflet/dist/leaflet.css'
 import { demoMap } from '../mock'
 import type { Cafe } from '../api/demoApi'
 import { Glyph } from './Icons'
+import { withinMap, type Coordinates } from '../model/geo'
 
 type Props = {
   cafes: Pick<Cafe, 'id' | 'name' | 'location'>[]
   activeCafeId: string | null
   exploring: boolean
   onSelect: (id: string) => void
-  notify: (message: string) => void
+  location: Coordinates | null
+  locating: boolean
+  locate: () => void
 }
 
 function pinIcon(cafe: Pick<Cafe, 'name'>, active: boolean) {
@@ -26,12 +29,10 @@ function pinIcon(cafe: Pick<Cafe, 'name'>, active: boolean) {
   return L.divIcon({ html: pin, className: 'cafe-marker', iconSize: [120, 58], iconAnchor: [60, 58] })
 }
 
-export function DemoMap({ cafes, activeCafeId, exploring, onSelect, notify }: Props) {
+export function DemoMap({ cafes, activeCafeId, exploring, onSelect, location, locating, locate }: Props) {
   const element = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const markers = useRef(new Map<string, L.Marker>())
-  const userMarker = useRef<L.CircleMarker | null>(null)
-  const [locating, setLocating] = useState(false)
   const [zoomState, setZoomState] = useState({ in: true, out: true })
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function DemoMap({ cafes, activeCafeId, exploring, onSelect, notify }: Pr
     for (const marker of markerSet.values()) marker.remove()
     markerSet.clear()
     for (const cafe of cafes) {
-      if (!cafe.location) continue
+      if (!cafe.location || !withinMap(cafe.location, demoMap.bounds)) continue
       const marker = L.marker([cafe.location.latitude, cafe.location.longitude], {
         icon: pinIcon(cafe, false), title: `${cafe.name} 위치 보기`, keyboard: true,
       }).addTo(instance).on('click', () => onSelect(cafe.id))
@@ -89,35 +90,21 @@ export function DemoMap({ cafes, activeCafeId, exploring, onSelect, notify }: Pr
       marker?.getElement()?.setAttribute('aria-label', `${cafe.name} 위치 보기`)
     }
     const active = cafes.find(cafe => cafe.id === activeCafeId)
-    if (active?.location) {
+    if (active?.location && withinMap(active.location, demoMap.bounds)) {
       const point = instance.project([active.location.latitude, active.location.longitude])
       if (exploring) point.y += instance.getSize().y * 0.17
       instance.panTo(instance.unproject(point), { animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 0.45 })
     }
   }, [activeCafeId, cafes, exploring])
 
-  function locate() {
+  useEffect(() => {
     const instance = map.current
-    if (!instance || locating) return
-    if (!navigator.geolocation) { notify('이 브라우저에서는 현재 위치를 확인할 수 없어요.'); return }
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(position => {
-      if (map.current !== instance) return
-      setLocating(false)
-      const point = L.latLng(position.coords.latitude, position.coords.longitude)
-      if (!L.latLngBounds(demoMap.bounds).contains(point)) { userMarker.current?.remove(); userMarker.current = null; notify('현재 위치가 행궁동 지도 범위 밖에 있어요.'); return }
-      userMarker.current?.remove()
-      userMarker.current = L.circleMarker(point, { radius: 8, color: 'var(--seed-color-bg-layer-default)', weight: 3, fillColor: 'var(--seed-color-bg-informative-solid)', fillOpacity: 1, className: 'my-location-pin' }).addTo(instance).bindTooltip('내 위치')
-      instance.panTo(point, { animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches })
-      notify('지도에 내 위치를 표시했어요.')
-    }, error => {
-      if (map.current !== instance) return
-      setLocating(false)
-      userMarker.current?.remove()
-      userMarker.current = null
-      notify(error.code === 1 ? '위치 권한이 꺼져 있어요. 카페는 계속 둘러볼 수 있어요.' : '현재 위치를 확인하지 못했어요. 다시 시도해주세요.')
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 })
-  }
+    if (!instance || !location || !withinMap(location, demoMap.bounds)) return
+    const point = L.latLng(location.latitude, location.longitude)
+    const marker = L.circleMarker(point, { radius: 8, color: 'var(--seed-color-bg-layer-default)', weight: 3,
+      fillColor: 'var(--seed-color-bg-informative-solid)', fillOpacity: 1, className: 'my-location-pin' }).addTo(instance).bindTooltip('내 위치')
+    return () => { marker.remove() }
+  }, [location])
 
   return <>
     <div ref={element} className="demo-map" aria-label="행궁동 카페 지도" />

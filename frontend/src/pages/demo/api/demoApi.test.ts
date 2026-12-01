@@ -59,4 +59,11 @@ describe('demo API', () => {
     await expect(api.savePreferences(body)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
     await expect(api.savePreferences(body)).resolves.toEqual(saved)
   })
+
+  it('keeps a valid recommendation card when the cafe coordinates are invalid', async () => {
+    const cafe = { id: 'cafe', name: '카페', roadAddress: '수원', location: { latitude: 110, longitude: 127 }, directionsUrl: null }
+    const menu = { id: 'menu', cafeId: cafe.id, name: '메뉴', description: '', imageUrl: null, imageAlt: '', isDemo: false, cafe }
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ menu }))
+    await expect(createDemoApi(fetcher).recommend([])).resolves.toEqual({ menu: { ...menu, cafe: { ...cafe, location: null } } })
+  })
 })

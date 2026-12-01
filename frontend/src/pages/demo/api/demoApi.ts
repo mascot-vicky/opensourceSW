@@ -1,3 +1,5 @@
+import { validCoordinates } from '../model/geo'
+
 export type Session = {
   authenticated: boolean
   user: { id: string; displayName: string } | null
@@ -101,9 +103,15 @@ function isRecommendation(value: unknown): value is Recommendation {
   return [menu.id, menu.cafeId, menu.name, menu.description, menu.imageAlt, cafe.id, cafe.name, cafe.roadAddress].every(isText) &&
     menu.cafeId === cafe.id && (menu.imageUrl === null || isText(menu.imageUrl)) && typeof menu.isDemo === 'boolean' &&
     (cafe.directionsUrl === null || (isText(cafe.directionsUrl) && /^https?:\/\//i.test(cafe.directionsUrl))) &&
-    (cafe.location === null || (record(cafe.location) &&
-      typeof cafe.location.latitude === 'number' && Math.abs(cafe.location.latitude) <= 90 &&
-      typeof cafe.location.longitude === 'number' && Math.abs(cafe.location.longitude) <= 180))
+    (cafe.location === null || validCoordinates(cafe.location))
+}
+
+function normalizeRecommendation(value: unknown) {
+  if (!record(value) || !record(value.menu) || !record(value.menu.cafe)) return value
+  const { menu } = value
+  const cafe = menu.cafe
+  if (!record(cafe) || !Object.hasOwn(cafe, 'location') || validCoordinates(cafe.location)) return value
+  return { ...value, menu: { ...menu, cafe: { ...cafe, location: null } } }
 }
 
 function checked<T>(value: unknown, validate: (value: unknown) => value is T): T {
@@ -158,7 +166,7 @@ export function createDemoApi(transport: typeof fetch = (...args) => fetch(...ar
       (value): value is Preferences => isPreferences(value) && value.saved &&
         value.questionnaireVersion === body.questionnaireVersion && value.updatedAt !== null),
     recommend: async (excludedMenuIds: string[]) => checked(
-      await request('/menu-recommendations', 'POST', { excludedMenuIds }), isRecommendation),
+      normalizeRecommendation(await request('/menu-recommendations', 'POST', { excludedMenuIds })), isRecommendation),
   }
 }
 

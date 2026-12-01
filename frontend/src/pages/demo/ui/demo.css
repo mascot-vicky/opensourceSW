@@ -295,3 +295,50 @@
 .map-attribution a:hover { text-decoration: underline; }
 .map-experience.has-sheet .demo-toast { bottom: max(100px, calc(env(safe-area-inset-bottom) + 80px)); }
 .cover-start { margin-top: var(--seed-dimension-x12); }
+.map-top-button.library-launch { width: auto; min-height: 44px; padding-inline: 12px; white-space: nowrap; margin-inline-start: auto; }
+.cafe-library {
+  box-sizing: border-box; width: min(600px, calc(100vw - 24px)); max-height: 88svh; overflow: auto;
+  padding: 16px; border: 1px solid var(--seed-color-stroke-neutral-muted); border-radius: var(--seed-radius-r5);
+  color: var(--seed-color-fg-neutral); background: var(--seed-color-bg-layer-default);
+  overflow-wrap: anywhere;
+}
+.cafe-library::backdrop { background: #10151099; }
+.cafe-library header, .library-tabs, .library-filters, .library-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cafe-library header { justify-content: space-between; }
+.cafe-library h2 { margin: 0; font-size: var(--seed-font-size-t7); }
+.cafe-library button, .cafe-library input, .cafe-library select { font: inherit; color: inherit; }
+.cafe-library button, .cafe-library select { min-height: 44px; }
+.cafe-library button:focus-visible, .cafe-library input:focus-visible, .cafe-library select:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring); outline-offset: 2px;
+}
+.library-tabs { margin-block: 12px; }
+.library-tabs button, .library-list button, .cafe-library select, .cafe-library input[type="search"] {
+  border: 1px solid var(--seed-color-stroke-neutral-muted); background: var(--seed-color-bg-layer-default); border-radius: 8px; padding: 6px 10px;
+}
+.library-tabs button[aria-pressed="true"], .library-list button[aria-pressed="true"] { background: var(--seed-color-bg-brand-weak); font-weight: bold; }
+.library-filters label, .library-settings label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.library-filters input[type="search"] { width: min(235px, 100%); min-height: 44px; }
+.library-result { margin-block: 8px; }
+.library-list { list-style: none; margin: 0; padding: 0; }
+.library-list li { display: flex; gap: 6px; align-items: flex-start; margin-block: 6px; }
+.library-list li > button:first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.library-list li span { display: block; font-size: var(--seed-font-size-t3); }
+.library-thumbnail { position: relative; width: 100%; height: 78px; background: var(--seed-color-bg-neutral-weak); }
+.library-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.library-settings { display: grid; gap: 8px; justify-items: start; }
+.library-confirm { border: 1px solid var(--seed-color-stroke-neutral-muted); padding: 8px; margin-top: 12px; }
+.map-location-feedback, .map-cafe-notice { background: var(--demo-paper); color: var(--demo-ink); padding: 6px 12px; border-radius: 8px; }
+.map-location-feedback { position: absolute; top: 85px; left: 50%; transform: translateX(-50%); z-index: 4; }
+.map-cafe-notice { width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 6px; font-size: var(--seed-font-size-t3); }
+.map-experience .menu-carousel { align-items: flex-start; gap: 4px; padding-inline: max(8px, calc((100% - 368px) / 2)); }
+.map-experience .menu-card { max-width: calc(100vw - 62px); }
+.card-favorite { flex: 0 0 44px; min-height: 44px; font-size: 23px; color: var(--demo-ink); background: var(--demo-paper); border: 1px solid var(--seed-color-stroke-neutral-muted); border-radius: 50%; }
+.card-favorite[aria-pressed="true"] { color: var(--seed-color-fg-brand); }
+.map-experience .menu-card-copy > p { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.menu-card h2, .menu-cafe-name, .sheet-address > span, .sheet-featured > div, .cafe-sheet h2 { min-width: 0; overflow-wrap: anywhere; }
+.sheet-featured .menu-art { position: relative; }
+.menu-image-placeholder { position: absolute; inset: auto auto 6px 6px; background: var(--seed-color-bg-layer-default); color: var(--seed-color-fg-neutral); padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+.sheet-share-label, .sheet-share-label textarea { display: block; width: 100%; }
+.sheet-share-label textarea { min-height: 90px; }
+:root[data-seed-color-mode="dark-only"], :root[data-seed-color-mode="system"][data-seed-user-color-scheme="dark"] { color-scheme: dark; }
+.map-attribution { background: var(--demo-paper); }
