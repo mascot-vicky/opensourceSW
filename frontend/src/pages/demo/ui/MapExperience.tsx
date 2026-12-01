@@ -192,8 +192,8 @@ export function MapExperience({ user, mock, history, empty, busy, error, onNext,
         if (opener.current?.isConnected && opener.current !== document.body) opener.current.focus()
         else libraryOpener.current?.focus()
       }} notify={notify} />
-    {libraryOpen && <CafeLibrary library={library} update={setLibrary} location={location} locate={locate} locating={locating} locationError={locationError}
+    {libraryOpen && <CafeLibrary library={library} update={setLibrary} location={location} locate={locate} locating={locating} locationError={locationError} feedback={toast}
       openCafe={openCafe} toggleFavorite={toggleFavorite} close={() => { setLibraryOpen(false); libraryOpener.current?.focus() }} />}
-    <div className={`demo-toast${toast ? ' visible' : ''}`} role="status" aria-live="polite">{toast}</div>
+    <div className={`demo-toast${toast && !libraryOpen ? ' visible' : ''}`} role="status" aria-live="polite">{libraryOpen ? '' : toast}</div>
   </main>
 }

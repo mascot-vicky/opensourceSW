@@ -58,3 +58,18 @@ it('applies theme and requires confirmation before clearing favorites', async ()
   fireEvent.click(dialog.getByRole('button', { name: '확인' }))
   await waitFor(() => expect(readLibrary(libraryKey('member', false)).favorites).toHaveLength(0))
 })
+
+it('shows the saved visit time and removes only the selected history entry', async () => {
+  render(page('reader'))
+  await waitFor(() => expect(readLibrary(libraryKey('reader', false)).recentMenus).toHaveLength(1))
+  const [entry] = readLibrary(libraryKey('reader', false)).recentMenus
+  fireEvent.click(screen.getByRole('button', { name: '내 카페' }))
+  const dialog = within(screen.getByRole('dialog', { name: '내 카페' }))
+  const tab = dialog.getByRole('button', { name: '최근 본 메뉴' })
+  fireEvent.click(tab)
+  expect(tab).toHaveAttribute('aria-pressed', 'true')
+  expect(dialog.getByRole('time')).toHaveAttribute('datetime', new Date(entry.seenAt).toISOString())
+  fireEvent.click(dialog.getByRole('button', { name: `${first.name} 기록 삭제` }))
+  expect(dialog.getByText('최근 본 메뉴 목록이 비어 있어요.')).toBeVisible()
+  expect(readLibrary(libraryKey('reader', false)).recentCafes).toHaveLength(1)
+})

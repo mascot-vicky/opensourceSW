@@ -59,15 +59,18 @@ export function CafeSheet({ cafe, menu, demoCafe, open, onClose, onExited, notif
           <div><Text as="h3" textStyle="t7Bold">{menu.name}</Text>{menu.description.trim() && <p>{menu.description}</p>}</div>
         </div>}
         {!cafe.directionsUrl && <p className="sheet-demo-note">길찾기 링크가 없어요. 주소를 복사해 확인할 수 있어요.</p>}
-        {manualShare && <label className="sheet-share-label">직접 복사할 카페 정보<textarea readOnly value={manualShare} onFocus={event => event.currentTarget.select()} /></label>}
+        {manualShare && <div className="sheet-share-fallback">
+          <p role="status"><Glyph name="copy" size={18} />자동으로 공유하거나 복사하지 못했어요.</p>
+          <label className="sheet-share-label">직접 복사할 카페 정보<textarea readOnly value={manualShare} onFocus={event => event.currentTarget.select()} /></label>
+        </div>}
         <div className="sheet-menu-heading"><Text as="h3" textStyle="t6Bold">전체 메뉴</Text>{demoCafe && <span>{menus.length}개</span>}</div>
         {demoCafe ? <ul className="sheet-menu-list">{menus.map(item => <li key={item.id} className={item.id === menu?.id ? 'selected-menu' : ''}>
           <img src={item.imageUrl} alt="" /><div><strong>{item.name}</strong><span>{item.availability === 'SEASON_ENDED' ? '시즌 종료' : '시연 메뉴 · 판매 여부 미확인'}</span></div><span>{formatPrice(item.priceKrw)}</span>
         </li>)}</ul> : <p className="sheet-demo-note">전체 메뉴는 아직 제공되지 않아요.</p>}
       </BottomSheetBody>
       <BottomSheetFooter className="cafe-sheet-footer">
-        <ActionButton variant="neutralOutline" aria-pressed={favorite} aria-label="카페 즐겨찾기" onClick={onFavorite}>{favorite ? '즐겨찾기 해제' : '즐겨찾기'}</ActionButton>
-        <ActionButton variant="neutralOutline" onClick={share}>카페 공유</ActionButton>
+        <ActionButton variant="neutralOutline" aria-pressed={favorite} aria-label="카페 즐겨찾기" onClick={onFavorite}><Glyph name={favorite ? 'heartFilled' : 'heart'} size={18} />{favorite ? '즐겨찾기 해제' : '즐겨찾기'}</ActionButton>
+        <ActionButton variant="neutralOutline" onClick={share}><Glyph name="external" size={18} />카페 공유</ActionButton>
         {cafe.directionsUrl && <ActionButton asChild variant="neutralOutline"><a href={cafe.directionsUrl} target="_blank" rel="noopener noreferrer">길찾기<Glyph name="external" size={16} /></a></ActionButton>}
         {demoCafe && <ActionButton asChild variant="neutralOutline"><a href={directionsUrl('kakao', demoCafe)} target="_blank" rel="noopener noreferrer">카카오 지도<Glyph name="external" size={16} /></a></ActionButton>}
       </BottomSheetFooter>

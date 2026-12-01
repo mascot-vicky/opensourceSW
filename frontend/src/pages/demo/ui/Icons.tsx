@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
-import { IconArrowRightLine, IconArrowLeftLine, IconMagnifyingglassLine, IconPersonLine, IconLocationpinLine, IconXmarkLine, IconCrosshairLine, IconPlusLine, IconMinusLine, IconCheckmarkLine, IconCupHeatwaveLine, IconBracketLeftArrowRightLine, IconArrowClockwiseCircularLine, IconCheckmarkClipboardLine, IconArrowUpRightLine, IconChevronRightLine } from '@karrotmarket/react-monochrome-icon'
+import { IconArrowRightLine, IconArrowLeftLine, IconMagnifyingglassLine, IconPersonLine, IconLocationpinLine, IconXmarkLine, IconCrosshairLine, IconPlusLine, IconMinusLine, IconCheckmarkLine, IconCupHeatwaveLine, IconBracketLeftArrowRightLine, IconArrowClockwiseCircularLine, IconCheckmarkClipboardLine, IconArrowUpRightLine, IconChevronRightLine, IconHeartLine, IconHeartFill, IconClockLine, IconGearLine, IconTrashcanLine } from '@karrotmarket/react-monochrome-icon'
 
-export type IconName = 'arrow' | 'back' | 'search' | 'user' | 'pin' | 'close' | 'location' | 'plus' | 'minus' | 'check' | 'cup' | 'logout' | 'reset' | 'copy' | 'external' | 'chevron'
+export type IconName = 'arrow' | 'back' | 'search' | 'user' | 'pin' | 'close' | 'location' | 'plus' | 'minus' | 'check' | 'cup' | 'logout' | 'reset' | 'copy' | 'external' | 'chevron' | 'heart' | 'heartFilled' | 'clock' | 'settings' | 'trash'
 const icons = {
+  heart: IconHeartLine, heartFilled: IconHeartFill, clock: IconClockLine, settings: IconGearLine, trash: IconTrashcanLine,
   arrow: IconArrowRightLine, back: IconArrowLeftLine, search: IconMagnifyingglassLine,
   user: IconPersonLine, pin: IconLocationpinLine, close: IconXmarkLine, location: IconCrosshairLine,
   plus: IconPlusLine, minus: IconMinusLine, check: IconCheckmarkLine, cup: IconCupHeatwaveLine,
