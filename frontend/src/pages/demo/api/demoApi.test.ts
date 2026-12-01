@@ -46,4 +46,17 @@ describe('demo API', () => {
     await expect(api.getSession()).rejects.toMatchObject({ status: 503, code: 'INVALID_RESPONSE' })
     await expect(api.getSession()).rejects.toMatchObject({ status: 200, code: 'INVALID_RESPONSE' })
   })
+
+  it('requires a saved response for the version that was submitted', async () => {
+    const saved = { saved: true, questionnaireVersion: 'v0.1.0', answers: [], updatedAt: '2026-12-01T00:00:00Z' }
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ saved: false, questionnaireVersion: null, answers: [], updatedAt: null }))
+      .mockResolvedValueOnce(Response.json({ ...saved, questionnaireVersion: 'old' }))
+      .mockResolvedValueOnce(Response.json(saved))
+    const api = createDemoApi(fetcher)
+    const body = { questionnaireVersion: 'v0.1.0', answers: [] }
+    await expect(api.savePreferences(body)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    await expect(api.savePreferences(body)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    await expect(api.savePreferences(body)).resolves.toEqual(saved)
+  })
 })

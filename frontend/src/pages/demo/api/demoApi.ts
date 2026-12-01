@@ -154,7 +154,9 @@ export function createDemoApi(transport: typeof fetch = (...args) => fetch(...ar
     logout: () => session('DELETE'),
     getQuestionnaire: async () => checked(await request('/preference-questionnaire'), isQuestionnaire),
     getPreferences: async () => checked(await request('/me/preferences'), isPreferences),
-    savePreferences: async (body: Submission) => checked(await request('/me/preferences', 'PUT', body), isPreferences),
+    savePreferences: async (body: Submission) => checked(await request('/me/preferences', 'PUT', body),
+      (value): value is Preferences => isPreferences(value) && value.saved &&
+        value.questionnaireVersion === body.questionnaireVersion && value.updatedAt !== null),
     recommend: async (excludedMenuIds: string[]) => checked(
       await request('/menu-recommendations', 'POST', { excludedMenuIds }), isRecommendation),
   }
