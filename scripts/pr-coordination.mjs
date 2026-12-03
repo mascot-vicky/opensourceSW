@@ -1,7 +1,6 @@
 import { appendFileSync } from 'node:fs'
 import { changedPaths, overlaps, prProblems, sharedFiles } from './repo-harness.mjs'
 
-// pull_request_target에서 기본 브랜치의 코드만 실행합니다. PR 코드를 checkout하지 않습니다.
 export default async function coordinate({ github, context, core }) {
   const { owner, repo } = context.repo
   const number = context.payload.pull_request.number
